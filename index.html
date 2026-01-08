@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vero o Falso - Rumore e Vibrazioni</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 800px;
+            height: 550px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #1e3c72;
+        }
+
+        .btn-primary:hover {
+            background: #f0f0f0;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .instructions {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            color: #1e3c72;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            color: #2a5298;
+            font-size: 15px;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+
+        p, li {
+            font-size: 12px;
+            line-height: 1.2;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .quiz-area {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .progress-info {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-left: 4px solid #2a5298;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .statement {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .choices {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .choice-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 30px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 150px;
+            justify-content: center;
+        }
+
+        .choice-option:hover {
+            border-color: #2a5298;
+            background: #e3f2fd;
+            transform: translateY(-2px);
+        }
+
+        .choice-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #2a5298;
+        }
+
+        .choice-option label {
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .choice-option.selected {
+            border-color: #2a5298;
+            background: #2a5298;
+        }
+
+        .choice-option.selected label {
+            color: white;
+        }
+
+        .choice-option.correct {
+            border-color: #4CAF50;
+            background: #4CAF50;
+        }
+
+        .choice-option.correct label {
+            color: white;
+        }
+
+        .choice-option.incorrect {
+            border-color: #f44336;
+            background: #f44336;
+        }
+
+        .choice-option.incorrect label {
+            color: white;
+        }
+
+        .choice-option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .explanation {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .explanation-title {
+            font-weight: 600;
+            color: #1976D2;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .explanation-text {
+            color: #0d47a1;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .next-button {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 12px 30px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            align-self: center;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .next-button.show {
+            display: block;
+        }
+
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+        }
+
+        .feedback {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .feedback h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .score-display.excellent { color: #4CAF50; }
+        .score-display.good { color: #FF9800; }
+        .score-display.poor { color: #f44336; }
+
+        .feedback p {
+            font-size: 15px;
+            margin-bottom: 30px;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn-large {
+            padding: 12px 30px;
+            font-size: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .start-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="btn-secondary" onclick="resetQuiz()">🔄 Ricomincia</button>
+            <h1>🔊 Vero o Falso - Rumore e Vibrazioni</h1>
+            <button class="btn-primary" onclick="window.close()">✕ Torna al Corso</button>
+        </div>
+
+        <div class="content" id="instructionsPage">
+            <div class="instructions">
+                <h2>🎯 Obiettivo del Quiz</h2>
+                <p>Verifica la tua conoscenza sui rischi da esposizione a rumore e vibrazioni nel settore pesca marittima. Rispondi VERO o FALSO a 10 affermazioni tecniche.</p>
+
+                <h3>📋 Come Funziona</h3>
+                <ul>
+                    <li>Leggi attentamente ogni affermazione</li>
+                    <li>Clicca su VERO o FALSO per rispondere</li>
+                    <li>Riceverai feedback immediato con spiegazione</li>
+                    <li>Completa tutte le 10 domande per vedere il punteggio finale</li>
+                    <li>Ogni risposta corretta vale 1 punto</li>
+                </ul>
+
+                <h3>🔊 Argomenti Trattati</h3>
+                <ul>
+                    <li>Valori limite e di azione per il rumore (dB(A))</li>
+                    <li>Ipoacusia neurosensoriale e scotoma audiometrico</li>
+                    <li>DPI dell'udito (inserti auricolari, cuffie)</li>
+                    <li>Vibrazioni mano-braccio (HAV) e corpo intero (WBV)</li>
+                    <li>Sindrome da vibrazioni (Raynaud, lombalgie)</li>
+                    <li>Misure di prevenzione e sorveglianza sanitaria</li>
+                </ul>
+
+                <div class="start-section">
+                    <button class="btn-start" onclick="startQuiz()">▶ Inizia il Quiz</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="content hidden" id="quizPage">
+            <div class="quiz-area">
+                <div class="progress-info" id="progressInfo"></div>
+                
+                <div class="question-card">
+                    <div class="statement" id="statementText"></div>
+                    
+                    <div class="choices" id="choicesContainer">
+                        <div class="choice-option" id="trueOption" onclick="selectAnswer(true)">
+                            <input type="checkbox" id="trueCheckbox">
+                            <label for="trueCheckbox">VERO</label>
+                        </div>
+                        <div class="choice-option" id="falseOption" onclick="selectAnswer(false)">
+                            <input type="checkbox" id="falseCheckbox">
+                            <label for="falseCheckbox">FALSO</label>
+                        </div>
+                    </div>
+
+                    <div class="explanation" id="explanation">
+                        <div class="explanation-title">💡 Spiegazione</div>
+                        <div class="explanation-text" id="explanationText"></div>
+                    </div>
+                </div>
+
+                <button class="next-button" id="nextButton" onclick="nextQuestion()">
+                    Prossima Domanda →
+                </button>
+            </div>
+        </div>
+
+        <div class="content hidden" id="feedbackPage">
+            <div class="feedback">
+                <h2 id="feedbackTitle"></h2>
+                <div class="score-display" id="scoreDisplay"></div>
+                <p id="feedbackText"></p>
+                <div class="feedback-buttons">
+                    <button class="btn-start btn-large" onclick="resetQuiz()">🔄 Riprova</button>
+                    <button class="btn-primary btn-large" onclick="window.close()">✕ Torna al Corso</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUESTIONS = [
+            {
+                statement: "L'ipoacusia da rumore professionale è reversibile se il lavoratore viene allontanato tempestivamente dalla fonte di rumore.",
+                correct: false,
+                explanation: "FALSO. L'ipoacusia neurosensoriale da rumore è permanente e irreversibile poiché le cellule ciliate dell'organo del Corti, una volta danneggiate, non si rigenerano. L'allontanamento dalla fonte previene ulteriori peggioramenti ma non recupera il danno già subito."
+            },
+            {
+                statement: "Il caratteristico scotoma audiometrico a 4000 Hz rappresenta un segno precoce di danno uditivo da esposizione a rumore professionale.",
+                correct: true,
+                explanation: "VERO. Il danno uditivo da rumore inizia tipicamente nelle frequenze acute (3000-6000 Hz) con il caratteristico scotoma a 4000 Hz visibile nell'audiogramma, prima di estendersi alle frequenze conversazionali (500-3000 Hz)."
+            },
+            {
+                statement: "Per ottenere l'attenuazione reale dei DPI uditivi, si deve sottrarre dal valore SNR dichiarato circa 9 dB per inserti auricolari e 5 dB per cuffie.",
+                correct: true,
+                explanation: "VERO. La normativa EN 458:2016 raccomanda questi fattori di correzione perché l'attenuazione reale sul campo è sistematicamente inferiore a quella nominale misurata in laboratorio, a causa di inserimento non corretto, deterioramento e altri fattori."
+            },
+            {
+                statement: "Un'esposizione a 90 dB(A) per 4 ore equivale in termini di dose di rumore a un'esposizione di 87 dB(A) per 8 ore.",
+                correct: true,
+                explanation: "VERO. Secondo la regola del dimezzamento del tempo (exchange rate di 3 dB), ogni incremento di 3 dB dimezza il tempo di esposizione permesso: 87 dB per 8h = 90 dB per 4h = 93 dB per 2h."
+            },
+            {
+                statement: "La sindrome da vibrazioni mano-braccio (HAVS) include esclusivamente manifestazioni vascolari come il fenomeno di Raynaud.",
+                correct: false,
+                explanation: "FALSO. La HAVS è una condizione complessa che comprende tre componenti: vascolari (Raynaud), neurologiche (parestesie, riduzione sensibilità), e muscolo-scheletriche (artrosi, tendinopatie, riduzione forza di presa)."
+            },
+            {
+                statement: "Il valore limite di esposizione al rumore di 87 dB(A) può essere superato temporaneamente purché si utilizzi un DPI uditivo certificato.",
+                correct: false,
+                explanation: "FALSO. Il valore limite di 87 dB(A) non deve MAI essere superato, TENENDO CONTO dell'attenuazione fornita dai DPI. Ciò significa che l'esposizione effettiva all'orecchio (dopo attenuazione del DPI) deve restare sotto 87 dB(A)."
+            },
+            {
+                statement: "Le vibrazioni corpo intero (WBV) trasmesse attraverso lo scafo dell'imbarcazione sono associate ad aumentato rischio di lombalgie ed ernie discali.",
+                correct: true,
+                explanation: "VERO. Gli studi epidemiologici documentano che l'esposizione prolungata a vibrazioni corpo intero causa affaticamento muscolare paravertebrale, sollecitazioni meccaniche dirette sui dischi e disturbi della microcircolazione, aumentando il rischio di patologie del rachide lombare."
+            },
+            {
+                statement: "Il valore di azione per le vibrazioni mano-braccio è 5 m/s², mentre il valore limite è 2,5 m/s².",
+                correct: false,
+                explanation: "FALSO. È l'opposto: il valore di AZIONE giornaliero per vibrazioni mano-braccio è 2,5 m/s² (scattano obblighi di informazione, formazione, sorveglianza), mentre il valore LIMITE è 5 m/s² (non deve mai essere superato)."
+            },
+            {
+                statement: "I guanti antivibranti certificati EN ISO 10819 forniscono attenuazione efficace delle vibrazioni su tutte le frequenze, dalle basse alle alte.",
+                correct: false,
+                explanation: "FALSO. I guanti antivibranti forniscono attenuazione principalmente alle frequenze medie-alte, mentre hanno efficacia limitata o nulla alle basse frequenze. Inoltre, l'efficacia reale è spesso inferiore a quella dichiarata."
+            },
+            {
+                statement: "La sorveglianza sanitaria con audiometria è obbligatoria solo quando l'esposizione al rumore supera il valore limite di 87 dB(A).",
+                correct: false,
+                explanation: "FALSO. La sorveglianza sanitaria con audiometria è obbligatoria già al superamento dei valori SUPERIORI di azione (85 dB(A)), ben prima del valore limite di 87 dB(A). È inoltre facoltativa (su richiesta) tra 80-85 dB(A)."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            showPage('quizPage');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = QUESTIONS[currentQuestion];
+            
+            document.getElementById('progressInfo').textContent = `Domanda ${currentQuestion + 1} di ${QUESTIONS.length}`;
+            document.getElementById('statementText').textContent = q.statement;
+            
+            // Reset choices
+            document.getElementById('trueOption').classList.remove('selected', 'correct', 'incorrect', 'disabled');
+            document.getElementById('falseOption').classList.remove('selected', 'correct', 'incorrect', 'disabled');
+            document.getElementById('trueCheckbox').checked = false;
+            document.getElementById('falseCheckbox').checked = false;
+            
+            document.getElementById('explanation').classList.remove('show');
+            document.getElementById('nextButton').classList.remove('show');
+            answered = false;
+        }
+
+        function selectAnswer(isTrue) {
+            if (answered) return;
+            answered = true;
+
+            const q = QUESTIONS[currentQuestion];
+            const trueOption = document.getElementById('trueOption');
+            const falseOption = document.getElementById('falseOption');
+            const trueCheckbox = document.getElementById('trueCheckbox');
+            const falseCheckbox = document.getElementById('falseCheckbox');
+
+            // Mark selected
+            if (isTrue) {
+                trueCheckbox.checked = true;
+                trueOption.classList.add('selected');
+            } else {
+                falseCheckbox.checked = true;
+                falseOption.classList.add('selected');
+            }
+
+            // Disable both
+            trueOption.classList.add('disabled');
+            falseOption.classList.add('disabled');
+
+            setTimeout(() => {
+                // Show correct/incorrect
+                if (isTrue === q.correct) {
+                    if (isTrue) {
+                        trueOption.classList.remove('selected');
+                        trueOption.classList.add('correct');
+                    } else {
+                        falseOption.classList.remove('selected');
+                        falseOption.classList.add('correct');
+                    }
+                    score++;
+                } else {
+                    if (isTrue) {
+                        trueOption.classList.add('incorrect');
+                        falseOption.classList.add('correct');
+                        falseCheckbox.checked = true;
+                    } else {
+                        falseOption.classList.add('incorrect');
+                        trueOption.classList.add('correct');
+                        trueCheckbox.checked = true;
+                    }
+                }
+
+                // Show explanation
+                document.getElementById('explanationText').textContent = q.explanation;
+                document.getElementById('explanation').classList.add('show');
+                
+                // Show next button
+                if (currentQuestion < QUESTIONS.length - 1) {
+                    document.getElementById('nextButton').textContent = 'Prossima Domanda →';
+                } else {
+                    document.getElementById('nextButton').textContent = 'Vedi Risultati 🎯';
+                }
+                document.getElementById('nextButton').classList.add('show');
+            }, 500);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < QUESTIONS.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const percentage = (score / QUESTIONS.length) * 100;
+            const scoreEl = document.getElementById('scoreDisplay');
+            
+            scoreEl.textContent = `${score}/${QUESTIONS.length}`;
+            
+            let title, text, className;
+            
+            if (score >= 9) {
+                title = '🏆 Eccellente!';
+                text = 'Hai una conoscenza perfetta dei rischi da rumore e vibrazioni. Sei pronto a gestire la sicurezza acustica e vibratoria a bordo!';
+                className = 'excellent';
+            } else if (score >= 7) {
+                title = '✅ Ottimo Lavoro!';
+                text = 'Hai una buona comprensione dei rischi da rumore e vibrazioni. Rivedi le domande sbagliate per perfezionare le tue conoscenze.';
+                className = 'good';
+            } else if (score >= 6) {
+                title = '⚠️ Sufficiente';
+                text = 'Hai superato il quiz ma ci sono ancora aspetti da approfondire. Studia le spiegazioni e riprova per migliorare.';
+                className = 'good';
+            } else {
+                title = '📚 Necessario Ripasso';
+                text = 'La gestione dei rischi da rumore e vibrazioni richiede conoscenze precise. Studia nuovamente il materiale e riprova.';
+                className = 'poor';
+            }
+
+            document.getElementById('feedbackTitle').textContent = title;
+            document.getElementById('feedbackText').textContent = text;
+            scoreEl.className = 'score-display ' + className;
+            
+            showPage('feedbackPage');
+        }
+
+        function resetQuiz() {
+            showPage('instructionsPage');
+        }
+
+        function showPage(pageId) {
+            document.getElementById('instructionsPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            document.getElementById('feedbackPage').classList.add('hidden');
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
